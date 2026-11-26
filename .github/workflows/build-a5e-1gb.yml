@@ -19,6 +19,9 @@ jobs:
 
       - uses: actions/checkout@v4
 
+      - name: Remove libyaml-dev (breaks U-Boot's host dtc link)
+        run: sudo apt-get remove -y libyaml-dev || true
+
       - name: Build
         run: cd a5e-1gb && ./build.sh
 
