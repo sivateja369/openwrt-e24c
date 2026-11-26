@@ -1,0 +1,46 @@
+From cdfc5c4b471a6a4462acfd8923ab61bbbf43d455 Mon Sep 17 00:00:00 2001
+From: iboy <x@y>
+Date: Thu, 26 Nov 2026 23:35:06 +0530
+Subject: [PATCH] uboot-sunxi: Radxa Cubie A5E: use 1GB DRAM timings
+
+---
+ ...nxi-radxa-cubie-a5e-1gb-dram-timings.patch | 27 +++++++++++++++++++
+ 1 file changed, 27 insertions(+)
+ create mode 100644 package/boot/uboot-sunxi/patches/420-sunxi-radxa-cubie-a5e-1gb-dram-timings.patch
+
+diff --git a/package/boot/uboot-sunxi/patches/420-sunxi-radxa-cubie-a5e-1gb-dram-timings.patch b/package/boot/uboot-sunxi/patches/420-sunxi-radxa-cubie-a5e-1gb-dram-timings.patch
+new file mode 100644
+index 0000000..20c4734
+--- /dev/null
++++ b/package/boot/uboot-sunxi/patches/420-sunxi-radxa-cubie-a5e-1gb-dram-timings.patch
+@@ -0,0 +1,27 @@
++From: i Boy Solutions build kit
++Subject: [PATCH] sunxi: radxa-cubie-a5e: use DRAM timings of the 1GB SKU
++
++The upstream defconfig timings fail on 1GB Cubie A5E boards with
++"DRAM test failure ... 0 MiB". Use the values Radxa ships for the
++1GB SKU (same values as Armbian PR #10694, hardware-verified on 1GB).
++
++---
++diff --git a/configs/radxa-cubie-a5e_defconfig b/configs/radxa-cubie-a5e_defconfig
++index 9d204ef..36f144f 100644
++--- a/configs/radxa-cubie-a5e_defconfig
+++++ b/configs/radxa-cubie-a5e_defconfig
++@@ -8,10 +8,10 @@ CONFIG_DRAM_SUNXI_CA_DRI=0x0e0e
++ CONFIG_DRAM_SUNXI_ODT_EN=0x84848484
++ CONFIG_DRAM_SUNXI_TPR0=0x80808080
++ CONFIG_DRAM_SUNXI_TPR1=0x06060606
++-CONFIG_DRAM_SUNXI_TPR6=0x38000000
++-CONFIG_DRAM_SUNXI_TPR10=0x802f3333
++-CONFIG_DRAM_SUNXI_TPR11=0xc7c5c4c2
++-CONFIG_DRAM_SUNXI_TPR12=0x3533302f
+++CONFIG_DRAM_SUNXI_TPR6=0x3a000000
+++CONFIG_DRAM_SUNXI_TPR10=0x882f3333
+++CONFIG_DRAM_SUNXI_TPR11=0xe6e6e2e3
+++CONFIG_DRAM_SUNXI_TPR12=0x38383031
++ CONFIG_MACH_SUN55I_A523=y
++ CONFIG_MMC_SUNXI_SLOT_EXTRA=2
++ CONFIG_R_I2C_ENABLE=y
+-- 
+2.43.0
+

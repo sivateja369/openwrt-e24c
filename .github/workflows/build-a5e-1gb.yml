@@ -1,0 +1,32 @@
+name: Build OpenWrt for Cubie A5E 1GB
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'a5e-1gb/**'
+      - '.github/workflows/build-a5e-1gb.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: cd a5e-1gb && ./build.sh
+
+      - name: Upload images
+        uses: actions/upload-artifact@v4
+        with:
+          name: openwrt-cubie-a5e-1gb
+          path: |
+            a5e-1gb/openwrt/bin/targets/sunxi/cortexa53/*cubie-a5e*
+            a5e-1gb/openwrt/bin/targets/sunxi/cortexa53/sha256sums
+          retention-days: 30
