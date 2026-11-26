@@ -1,0 +1,44 @@
+name: Publish images as Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      e24c_run:
+        description: 'Run ID of the E24C build'
+        required: true
+      a5e_run:
+        description: 'Run ID of the A5E 1GB build'
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: openwrt-radxa-e24c
+          path: out/e24c
+          run-id: ${{ inputs.e24c_run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: openwrt-cubie-a5e-1gb
+          path: out/a5e
+          run-id: ${{ inputs.a5e_run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG=build-$(date -u +%Y%m%d-%H%M)
+          ls -la out/*
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
+            --title "OpenWrt images $TAG" \
+            --notes "Radxa E24C: flash the radxa_e24c-squashfs-sysupgrade.img.gz to microSD.
+          Cubie A5E 1GB: flash the radxa_cubie-a5e-squashfs-sdcard.img.gz to microSD.
+          Use balenaEtcher. Do not use Attended Sysupgrade or official images on these boards." \
+            out/e24c/*squashfs* out/a5e/*squashfs-sdcard* out/e24c/*.manifest out/a5e/*.manifest
