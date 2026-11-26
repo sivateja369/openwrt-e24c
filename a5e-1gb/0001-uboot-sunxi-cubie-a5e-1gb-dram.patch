@@ -1,7 +1,7 @@
 From cdfc5c4b471a6a4462acfd8923ab61bbbf43d455 Mon Sep 17 00:00:00 2001
 From: iboy <x@y>
 Date: Thu, 26 Nov 2026 23:35:06 +0530
-Subject: [PATCH 1/2] uboot-sunxi: Radxa Cubie A5E: use 1GB DRAM timings
+Subject: [PATCH 1/3] uboot-sunxi: Radxa Cubie A5E: use 1GB DRAM timings
 
 ---
  ...nxi-radxa-cubie-a5e-1gb-dram-timings.patch | 27 +++++++++++++++++++
@@ -48,7 +48,7 @@ index 0000000..20c4734
 From 523fcbe6160ea194a141b045258ba198baece135 Mon Sep 17 00:00:00 2001
 From: iboy <x@y>
 Date: Fri, 27 Nov 2026 02:32:59 +0530
-Subject: [PATCH 2/2] sunxi: add Maxio MAE0621A PHY driver (Cubie A5E Ethernet)
+Subject: [PATCH 2/3] sunxi: add Maxio MAE0621A PHY driver (Cubie A5E Ethernet)
 
 Without it the Generic PHY never programs the PHY clock mode, so the
 link comes up but no frames pass. Patches from Armbian sunxi-6.18.
@@ -842,6 +842,40 @@ index 0000000..0975f5b
 +-- 
 +Armbian
 +
+-- 
+2.43.0
+
+
+From 17df2105a92955a6cd665ccda03d696a43d3844d Mon Sep 17 00:00:00 2001
+From: iboy <x@y>
+Date: Fri, 27 Nov 2026 04:10:50 +0530
+Subject: [PATCH 3/3] uboot-sunxi: Cubie A5E: skip USB start before autoboot
+
+---
+ .../421-sunxi-radxa-cubie-a5e-no-usb-at-boot.patch | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+ create mode 100644 package/boot/uboot-sunxi/patches/421-sunxi-radxa-cubie-a5e-no-usb-at-boot.patch
+
+diff --git a/package/boot/uboot-sunxi/patches/421-sunxi-radxa-cubie-a5e-no-usb-at-boot.patch b/package/boot/uboot-sunxi/patches/421-sunxi-radxa-cubie-a5e-no-usb-at-boot.patch
+new file mode 100644
+index 0000000..55b1e40
+--- /dev/null
++++ b/package/boot/uboot-sunxi/patches/421-sunxi-radxa-cubie-a5e-no-usb-at-boot.patch
+@@ -0,0 +1,14 @@
++From: i Boy Solutions build kit
++Subject: [PATCH] sunxi: radxa-cubie-a5e: don't start USB before autoboot
++
++The A5E has no use for a USB keyboard in U-Boot; dropping it removes the
++"usb start" preboot and saves about a second of boot time.
++
++---
++--- a/configs/radxa-cubie-a5e_defconfig
+++++ b/configs/radxa-cubie-a5e_defconfig
++@@ -31,3 +31,4 @@ CONFIG_AXP_DCDC2_VOLT=920
++ CONFIG_AXP_DCDC3_VOLT=1100
++ CONFIG_USB_EHCI_HCD=y
++ CONFIG_USB_OHCI_HCD=y
+++# CONFIG_USB_KEYBOARD is not set
 -- 
 2.43.0
 
