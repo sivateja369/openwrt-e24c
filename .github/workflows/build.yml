@@ -1,0 +1,41 @@
+name: Build OpenWrt for Radxa E24C
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '0001-rockchip-add-Radxa-E24C-support.patch'
+      - 'e24c.config'
+      - 'build.sh'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: ./build.sh
+
+      - name: Upload images
+        uses: actions/upload-artifact@v4
+        with:
+          name: openwrt-radxa-e24c
+          path: |
+            openwrt/bin/targets/rockchip/armv8/*radxa_e24c*
+            openwrt/bin/targets/rockchip/armv8/sha256sums
+          retention-days: 30
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: openwrt/logs/
