@@ -11,7 +11,8 @@ if [ "$(id -u)" = 0 ]; then echo "Do not run as root."; exit 1; fi
 sudo apt-get update
 sudo apt-get install -y build-essential clang flex bison g++ gawk gcc-multilib \
   g++-multilib gettext git libncurses-dev libssl-dev python3-setuptools \
-  python3-dev rsync swig unzip zlib1g-dev file wget device-tree-compiler
+  python3-dev python3-pyelftools libgnutls28-dev rsync swig unzip zlib1g-dev \
+  file wget device-tree-compiler
 
 if [ ! -d openwrt ]; then
   git clone https://github.com/openwrt/openwrt.git
