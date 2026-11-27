@@ -7,8 +7,9 @@ on:
         description: 'Run ID of the E24C build'
         required: true
       a5e_run:
-        description: 'Run ID of the A5E 1GB build'
-        required: true
+        description: 'Run ID of the A5E 1GB build (optional)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -25,6 +26,7 @@ jobs:
           run-id: ${{ inputs.e24c_run }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/download-artifact@v4
+        if: inputs.a5e_run != ''
         with:
           name: openwrt-cubie-a5e-1gb
           path: out/a5e
@@ -41,4 +43,4 @@ jobs:
             --notes "Radxa E24C: flash the radxa_e24c-squashfs-sysupgrade.img.gz to microSD.
           Cubie A5E 1GB: flash the radxa_cubie-a5e-squashfs-sdcard.img.gz to microSD.
           Use balenaEtcher. Do not use Attended Sysupgrade or official images on these boards." \
-            out/e24c/*squashfs* out/a5e/*squashfs-sdcard* out/e24c/*.manifest out/a5e/*.manifest
+            $(ls out/e24c/*squashfs* out/e24c/*.manifest out/a5e/*squashfs-sdcard* out/a5e/*.manifest 2>/dev/null)
