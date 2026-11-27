@@ -1018,32 +1018,84 @@ index 0000000..d091b1d
 2.43.0
 
 
-From ecaaec374dd621d758679c47eeb074e47512397b Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Fri, 27 Nov 2026 15:02:04 +0530
-Subject: [PATCH 3/3] rockchip: TEMP debug objects/list for E24C crash hunt
+From 12e7f06bb306fa4f665c286366546f26937c6554 Mon Sep 17 00:00:00 2001
+From: iboy <x@y>
+Date: Fri, 27 Nov 2026 16:28:01 +0530
+Subject: [PATCH 3/3] rockchip: inno-usb2: cancel OTG/host works on probe
+ unwind (E24C timer crash)
 
 ---
- target/linux/rockchip/armv8/config-6.18 | 9 +++++++++
- 1 file changed, 9 insertions(+)
+ ...chip-inno-usb2-fix-otg-timer-cleanup.patch | 61 +++++++++++++++++++
+ 1 file changed, 61 insertions(+)
+ create mode 100644 target/linux/rockchip/patches-6.18/962-phy-rockchip-inno-usb2-fix-otg-timer-cleanup.patch
 
-diff --git a/target/linux/rockchip/armv8/config-6.18 b/target/linux/rockchip/armv8/config-6.18
-index de5bd9c..de87fd2 100644
---- a/target/linux/rockchip/armv8/config-6.18
-+++ b/target/linux/rockchip/armv8/config-6.18
-@@ -774,3 +774,12 @@ CONFIG_XZ_DEC_BCJ=y
- CONFIG_ZLIB_DEFLATE=y
- CONFIG_ZLIB_INFLATE=y
- CONFIG_ZONE_DMA32=y
-+CONFIG_DEBUG_LIST=y
-+CONFIG_DEBUG_OBJECTS=y
-+CONFIG_DEBUG_OBJECTS_ENABLE_DEFAULT=1
-+CONFIG_DEBUG_OBJECTS_FREE=y
-+# CONFIG_DEBUG_OBJECTS_PERCPU_COUNTER is not set
-+# CONFIG_DEBUG_OBJECTS_RCU_HEAD is not set
-+# CONFIG_DEBUG_OBJECTS_SELFTEST is not set
-+CONFIG_DEBUG_OBJECTS_TIMERS=y
-+CONFIG_DEBUG_OBJECTS_WORK=y
+diff --git a/target/linux/rockchip/patches-6.18/962-phy-rockchip-inno-usb2-fix-otg-timer-cleanup.patch b/target/linux/rockchip/patches-6.18/962-phy-rockchip-inno-usb2-fix-otg-timer-cleanup.patch
+new file mode 100644
+index 0000000..7fe1095
+--- /dev/null
++++ b/target/linux/rockchip/patches-6.18/962-phy-rockchip-inno-usb2-fix-otg-timer-cleanup.patch
+@@ -0,0 +1,61 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: Shlomi Marco <s.marco@rubycomm.com>
++Date: Thu, 26 Mar 2026 00:00:00 +0000
++Subject: phy: rockchip-inno-usb2: fix OTG timer cleanup on driver removal
++
++The OTG state machine delayed works (otg_sm_work, chg_work, sm_work)
++are not canceled when the device is removed or when probe fails. This
++causes a use-after-free crash when dr_mode is "otg" or "peripheral",
++because the scheduled work fires after the driver data has been freed.
++
++Fix this by registering devm cleanup actions that cancel all pending
++delayed works when the device is removed or probe unwinds.
++
++Signed-off-by: Shlomi Marco <s.marco@rubycomm.com>
++---
++ drivers/phy/rockchip/phy-rockchip-inno-usb2.c | 22 ++++++++++
++ 1 file changed, 22 insertions(+)
++
++diff --git a/drivers/phy/rockchip/phy-rockchip-inno-usb2.c b/drivers/phy/rockchip/phy-rockchip-inno-usb2.c
++index 111111111111..222222222222 100644
++--- a/drivers/phy/rockchip/phy-rockchip-inno-usb2.c
+++++ b/drivers/phy/rockchip/phy-rockchip-inno-usb2.c
++@@ -1366,6 +1366,21 @@ static int rockchip_usb2phy_otg_port_init(struct rockchip_usb2phy *rphy,
++ 	return ret;
++ }
++ 
+++static void rockchip_usb2phy_otg_work_cleanup(void *data)
+++{
+++	struct rockchip_usb2phy_port *rport = data;
+++
+++	cancel_delayed_work_sync(&rport->otg_sm_work);
+++	cancel_delayed_work_sync(&rport->chg_work);
+++}
+++
+++static void rockchip_usb2phy_host_work_cleanup(void *data)
+++{
+++	struct rockchip_usb2phy_port *rport = data;
+++
+++	cancel_delayed_work_sync(&rport->sm_work);
+++}
+++
++ static int rockchip_usb2phy_probe(struct platform_device *pdev)
++ {
++ 	struct device *dev = &pdev->dev;
++@@ -1499,6 +1514,13 @@ static int rockchip_usb2phy_probe(struct platform_device *pdev)
++ 			if (ret)
++ 				goto put_child;
++ 		}
+++		ret = devm_add_action_or_reset(dev,
+++			of_node_name_eq(child_np, "host-port") ?
+++				rockchip_usb2phy_host_work_cleanup :
+++				rockchip_usb2phy_otg_work_cleanup,
+++			rport);
+++		if (ret)
+++			goto put_child;
++ 
++ next_child:
++ 		/* to prevent out of boundary */
++-- 
++Armbian
++
 -- 
 2.43.0
 
